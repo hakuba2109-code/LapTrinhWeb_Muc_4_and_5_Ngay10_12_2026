@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Products</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .header { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; }
+        .nav a { margin-right: 20px; text-decoration: none; color: #007bff; }
+        .nav a:hover { text-decoration: underline; }
+        .search-form { margin-bottom: 20px; }
+        .search-form input { padding: 8px; width: 300px; }
+        .search-form button { padding: 8px 15px; background: #007bff; color: white; border: none; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #007bff; color: white; }
+        tr:nth-child(even) { background: #f2f2f2; }
+        .btn { padding: 5px 10px; text-decoration: none; color: white; border-radius: 3px; margin-right: 5px; }
+        .btn-edit { background: #ffc107; color: #000; }
+        .btn-delete { background: #dc3545; }
+        .btn-add { background: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 3px; }
+        .pagination { margin-top: 20px; }
+        .pagination a { margin-right: 10px; padding: 5px 10px; border: 1px solid #ddd; text-decoration: none; }
+        .pagination .active { background: #007bff; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Product Management</h1>
+        <div class="nav">
+            <a href="/">Home</a>
+            <a href="/admin/categories">Categories</a>
+            <a href="/swagger-ui.html" target="_blank">API Docs</a>
+        </div>
+    </div>
+
+    <form class="search-form" th:action="@{/admin/products}" method="get">
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="Search products...">
+        <button type="submit">Search</button>
+        <a th:href="@{/admin/products}" style="margin-left: 10px;">Clear</a>
+    </form>
+
+    <a th:href="@{/admin/products/new}" class="btn-add">Add New Product</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Price</th>
+                <th>Category</th>
+                <th>Created At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="product : ${products}">
+                <td th:text="${product.id}">1</td>
+                <td th:text="${product.name}">Product Name</td>
+                <td th:text="${product.description}">Description</td>
+                <td th:text="'$' + ${product.price}">$0.00</td>
+                <td th:text="${product.category.name}">Category</td>
+                <td th:text="${#temporals.format(product.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01</td>
+                <td>
+                    <a th:href="@{/admin/products/edit/{id}(id=${product.id})}" class="btn btn-edit">Edit</a>
+                    <a th:href="@{/admin/products/delete/{id}(id=${product.id})}" class="btn btn-delete" onclick="return confirm('Are you sure?')">Delete</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="pagination" th:if="${products.totalPages > 1}">
+        <span th:each="i : ${#numbers.sequence(0, products.totalPages - 1)}">
+            <a th:href="@{/admin/products(page=${i}, keyword=${keyword})}"
+               th:class="${i == products.number} ? 'active' : ''"
+               th:text="${i + 1}">1</a>
+        </span>
+    </div>
+</body>
+</html>
